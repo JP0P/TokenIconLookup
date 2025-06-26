@@ -1,8 +1,8 @@
-# Token Lookup Application
+# Multi-Chain Token Lookup Application
 
 ## Overview
 
-This is a full-stack token lookup application that allows users to search for cryptocurrency token information using Ethereum contract addresses. The application provides detailed token metadata including name, symbol, market cap rank, categories, and links by integrating with the CoinGecko API.
+This is a full-stack token lookup application that allows users to search for cryptocurrency token information using contract addresses from multiple blockchain networks. The application supports Ethereum, Binance Smart Chain, Polygon, Avalanche, Fantom, Arbitrum, Optimism, and Solana networks. It provides detailed token metadata including name, symbol, market cap rank, categories, and links by integrating with the CoinGecko API.
 
 ## System Architecture
 
@@ -40,13 +40,13 @@ The application follows a modern full-stack architecture with clear separation b
 
 ## Data Flow
 
-1. **User Input**: User enters Ethereum contract address in the search form
-2. **Client Validation**: React Hook Form validates input using Zod schema
-3. **API Request**: TanStack Query sends POST request to `/api/token/lookup`
-4. **Server Processing**: Express server validates request and calls CoinGecko API
-5. **External API**: CoinGecko API returns token metadata
-6. **Response Handling**: Server validates and returns structured token data
-7. **UI Update**: React components display token information with responsive design
+1. **User Input**: User selects blockchain network and enters contract address in the search form
+2. **Client Validation**: React Hook Form validates input using Zod schema with network-specific address validation
+3. **API Request**: TanStack Query sends POST request to `/api/token/lookup` with address and network
+4. **Server Processing**: Express server validates request and calls appropriate CoinGecko API endpoint based on network
+5. **External API**: CoinGecko API returns token metadata from the specified blockchain platform
+6. **Response Handling**: Server validates and returns structured token data with network information
+7. **UI Update**: React components display token information with network context and responsive design
 
 ## External Dependencies
 
@@ -79,7 +79,8 @@ The application is configured for Replit's autoscale deployment:
 
 ```
 Changelog:
-- June 26, 2025. Initial setup
+- June 26, 2025. Initial setup with Ethereum-only support
+- June 26, 2025. Extended to multi-chain support (8 networks: Ethereum, BSC, Polygon, Avalanche, Fantom, Arbitrum, Optimism, Solana)
 ```
 
 ## User Preferences

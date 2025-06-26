@@ -12,7 +12,7 @@ export default function Home() {
               <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
                 <Coins className="text-white w-4 h-4" />
               </div>
-              <h1 className="text-xl font-semibold text-gray-900">Token Lookup</h1>
+              <h1 className="text-xl font-semibold text-gray-900">Multi-Chain Token Lookup</h1>
             </div>
             <div className="text-sm text-gray-500">
               Powered by <span className="font-medium text-gray-700">CoinGecko API</span>

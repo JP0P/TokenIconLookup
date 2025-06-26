@@ -1,17 +1,20 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
-import { contractAddressSchema, tokenInfoSchema } from "@shared/schema";
+import { contractAddressSchema, tokenInfoSchema, SUPPORTED_NETWORKS } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Token lookup endpoint
   app.post("/api/token/lookup", async (req, res) => {
     try {
-      // Validate the contract address
-      const { address } = contractAddressSchema.parse(req.body);
+      // Validate the contract address and network
+      const { address, network } = contractAddressSchema.parse(req.body);
       
-      // Make request to CoinGecko API
-      const coingeckoUrl = `https://api.coingecko.com/api/v3/coins/ethereum/contract/${address.toLowerCase()}`;
+      // Get the platform identifier for the selected network
+      const platformId = SUPPORTED_NETWORKS[network as keyof typeof SUPPORTED_NETWORKS].platform;
+      
+      // Make request to CoinGecko API with the appropriate platform
+      const coingeckoUrl = `https://api.coingecko.com/api/v3/coins/${platformId}/contract/${address.toLowerCase()}`;
       
       const response = await fetch(coingeckoUrl, {
         headers: {
@@ -50,7 +53,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         links: tokenData.links,
       });
 
-      res.json(validatedToken);
+      // Add network information to the response
+      const responseData = {
+        ...validatedToken,
+        network: network,
+        networkName: SUPPORTED_NETWORKS[network as keyof typeof SUPPORTED_NETWORKS].name,
+      };
+
+      res.json(responseData);
     } catch (error) {
       console.error('Token lookup error:', error);
       

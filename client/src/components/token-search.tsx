@@ -5,16 +5,21 @@ import { useMutation } from "@tanstack/react-query";
 import { Search, Link2, Lightbulb, ArrowRight, TriangleAlert, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { contractAddressSchema, type ContractAddressInput, type TokenInfo } from "@shared/schema";
+import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPORTED_NETWORKS } from "@shared/schema";
 import TokenResult from "./token-result";
 
 const EXAMPLE_ADDRESSES = {
-  USDC: "0xA0b86a33E664849a916db95684dbD1dDB4ED9A06",
-  WETH: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+  "USDC (Ethereum)": { address: "0xA0b86a33E664849a916db95684dbD1dDB4ED9A06", network: "ethereum" },
+  "WETH (Ethereum)": { address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", network: "ethereum" },
+  "USDC (Polygon)": { address: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174", network: "polygon" },
+  "WMATIC (Polygon)": { address: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", network: "polygon" },
+  "USDC (BSC)": { address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", network: "binance-smart-chain" },
+  "SOL (Solana)": { address: "So11111111111111111111111111111111111111112", network: "solana" },
 };
 
 export default function TokenSearch() {
@@ -25,6 +30,7 @@ export default function TokenSearch() {
     resolver: zodResolver(contractAddressSchema),
     defaultValues: {
       address: "",
+      network: "ethereum",
     },
   });
 
@@ -47,8 +53,9 @@ export default function TokenSearch() {
     lookupMutation.mutate(data);
   };
 
-  const fillExample = (address: string) => {
-    form.setValue("address", address);
+  const fillExample = (example: { address: string; network: string }) => {
+    form.setValue("address", example.address);
+    form.setValue("network", example.network as keyof typeof SUPPORTED_NETWORKS);
     form.clearErrors();
   };
 
@@ -66,37 +73,64 @@ export default function TokenSearch() {
         <CardContent className="p-6 sm:p-8">
           <div className="text-center mb-6">
             <CardTitle className="text-2xl font-semibold text-gray-900 mb-2">
-              Token Contract Lookup
+              Multi-Chain Token Lookup
             </CardTitle>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Enter an Ethereum contract address to retrieve token information and icon from the CoinGecko API.
+              Select a blockchain network and enter a contract address to retrieve token information and icon from the CoinGecko API.
             </p>
           </div>
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contract Address</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          placeholder="0x808507121b80c02388fad14726482e061b8da827"
-                          className="font-mono text-sm pr-10"
-                          {...field}
-                        />
-                        <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                          <Link2 className="h-4 w-4 text-gray-400" />
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="network"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Blockchain Network</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select network" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {Object.entries(SUPPORTED_NETWORKS).map(([key, network]) => (
+                            <SelectItem key={key} value={key}>
+                              {network.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contract Address</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <Input
+                            placeholder="0x808507121b80c02388fad14726482e061b8da827"
+                            className="font-mono text-sm pr-10"
+                            {...field}
+                          />
+                          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
+                            <Link2 className="h-4 w-4 text-gray-400" />
+                          </div>
                         </div>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <Button
                 type="submit"
@@ -165,17 +199,17 @@ export default function TokenSearch() {
           </h4>
           <div className="space-y-3">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {Object.entries(EXAMPLE_ADDRESSES).map(([token, address]) => (
+              {Object.entries(EXAMPLE_ADDRESSES).map(([token, example]) => (
                 <Button
                   key={token}
                   variant="outline"
                   className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
-                  onClick={() => fillExample(address)}
+                  onClick={() => fillExample(example)}
                 >
                   <div className="text-left">
                     <p className="font-medium text-blue-900">{token}</p>
                     <code className="text-xs text-blue-700 font-mono">
-                      {address.slice(0, 10)}...{address.slice(-3)}
+                      {example.address.slice(0, 10)}...{example.address.slice(-3)}
                     </code>
                   </div>
                   <ArrowRight className="h-4 w-4 text-blue-600" />
@@ -184,7 +218,7 @@ export default function TokenSearch() {
             </div>
             <Alert>
               <AlertDescription className="text-blue-700">
-                Contract addresses must be 42 characters long and start with "0x". Click on examples above to try them out.
+                Contract addresses vary by network. Ethereum-style addresses start with "0x" and are 42 characters long. Solana addresses are 32-44 characters in base58 format. Click on examples above to try them out.
               </AlertDescription>
             </Alert>
           </div>

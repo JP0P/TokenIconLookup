@@ -109,7 +109,9 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
                 <span className="text-sm font-medium text-gray-500 mb-1">Network</span>
                 <div className="flex items-center space-x-2">
                   <div className="w-4 h-4 bg-blue-600 rounded-full"></div>
-                  <span className="text-sm text-gray-800">Ethereum Mainnet</span>
+                  <span className="text-sm text-gray-800">
+                    {token.networkName || "Unknown Network"}
+                  </span>
                 </div>
               </div>
             </div>
