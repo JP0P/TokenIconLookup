@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, FileText, TrendingUp, Copy, Check } from "lucide-react";
+import { ExternalLink, FileText, TrendingUp, Copy, Check, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -34,6 +34,32 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
     }
   };
 
+  const downloadIcon = async () => {
+    try {
+      const response = await fetch(token.image.large);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${token.symbol.toLowerCase()}-${token.name.toLowerCase().replace(/\s+/g, '-')}-icon.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      
+      toast({
+        title: "Icon Downloaded",
+        description: "Token icon has been downloaded to your device",
+      });
+    } catch (error) {
+      toast({
+        title: "Download Failed",
+        description: "Unable to download the icon",
+        variant: "destructive",
+      });
+    }
+  };
+
   const formatDate = (dateString: string) => {
     try {
       return new Date(dateString).toLocaleDateString('en-US', {
@@ -51,7 +77,7 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
       {/* Token Header */}
       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-6 border-b border-gray-200">
         <div className="flex items-center space-x-4">
-          <div className="relative">
+          <div className="relative group">
             <img
               src={token.image.large}
               alt={`${token.name} icon`}
@@ -64,6 +90,15 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
             <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
               <Check className="w-3 h-3 text-white" />
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={downloadIcon}
+              className="absolute -top-1 -left-1 w-6 h-6 p-0 bg-white hover:bg-gray-50 border border-gray-200 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm"
+              title="Download icon"
+            >
+              <Download className="w-3 h-3 text-gray-600" />
+            </Button>
           </div>
           <div>
             <h3 className="text-2xl font-bold text-gray-900">{token.name}</h3>
