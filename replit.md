@@ -81,6 +81,7 @@ The application is configured for Replit's autoscale deployment:
 Changelog:
 - June 26, 2025. Initial setup with Ethereum-only support
 - June 26, 2025. Extended to multi-chain support (8 networks: Ethereum, BSC, Polygon, Avalanche, Fantom, Arbitrum, Optimism, Solana)
+- June 26, 2025. Added prominent icon download functionality with mobile-responsive design and cross-platform compatibility
 ```
 
 ## User Preferences
