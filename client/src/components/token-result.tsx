@@ -36,72 +36,83 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
 
   const downloadIcon = async () => {
     try {
-      // Show loading state
-      toast({
-        title: "Downloading...",
-        description: "Preparing your icon download",
-      });
-
-      const response = await fetch(token.image.large, {
-        mode: 'cors',
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-      
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      
       // Clean filename for cross-platform compatibility
       const cleanSymbol = token.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
       const cleanName = token.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
       const filename = `${cleanSymbol}-${cleanName}-icon.png`;
       
-      // For mobile browsers that support it, try the newer download API
-      if ('showSaveFilePicker' in window) {
-        try {
-          const fileHandle = await (window as any).showSaveFilePicker({
-            suggestedName: filename,
-            types: [{
-              description: 'PNG image',
-              accept: { 'image/png': ['.png'] }
-            }]
+      // For mobile devices, open image in new tab for manual save
+      const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      
+      if (isMobile) {
+        // On mobile, open the image in a new tab so users can save manually
+        const newWindow = window.open(token.image.large, '_blank');
+        if (newWindow) {
+          toast({
+            title: "Image Opened",
+            description: "Tap and hold the image to save it to your device",
           });
-          const writable = await fileHandle.createWritable();
-          await writable.write(blob);
-          await writable.close();
-        } catch (pickerError) {
-          // Fall back to traditional method if user cancels or browser doesn't support
-          throw pickerError;
+        } else {
+          toast({
+            title: "Please Allow Popups",
+            description: "Enable popups to download the icon",
+            variant: "destructive",
+          });
         }
-      } else {
-        // Traditional download method for better mobile support
+        return;
+      }
+
+      // Desktop download with fetch
+      try {
+        const response = await fetch(token.image.large, {
+          mode: 'no-cors',
+        });
+        
+        // If no-cors fails, try with a proxy approach or direct link
+        if (!response.ok || response.type === 'opaque') {
+          throw new Error('CORS issue, falling back to direct link');
+        }
+        
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+        
         const link = document.createElement('a');
         link.href = url;
         link.download = filename;
         link.style.display = 'none';
         document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.URL.revokeObjectURL(url);
         
-        // Trigger download with a small delay for mobile compatibility
-        setTimeout(() => {
-          link.click();
-          document.body.removeChild(link);
-        }, 100);
+        toast({
+          title: "Icon Downloaded",
+          description: "Token icon has been saved to your device",
+        });
+      } catch (fetchError) {
+        // Fallback: create download link directly to image URL
+        const link = document.createElement('a');
+        link.href = token.image.large;
+        link.download = filename;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        
+        toast({
+          title: "Download Started",
+          description: "If download didn't start, right-click the image to save",
+        });
       }
-      
-      window.URL.revokeObjectURL(url);
-      
-      toast({
-        title: "Icon Downloaded",
-        description: "Token icon has been saved to your device",
-      });
     } catch (error) {
       console.error('Download error:', error);
+      // Ultimate fallback - just open the image
+      window.open(token.image.large, '_blank');
       toast({
-        title: "Download Failed", 
-        description: "Unable to download the icon. Please try again or save the image manually.",
-        variant: "destructive",
+        title: "Image Opened",
+        description: "Right-click the image and select 'Save image as...'",
       });
     }
   };
@@ -138,15 +149,33 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
                 <Check className="w-3 h-3 text-white" />
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={downloadIcon}
-              className="bg-white hover:bg-blue-50 border-blue-200 hover:border-blue-300 text-blue-700 hover:text-blue-800 text-xs px-3 py-1.5 h-auto font-medium shadow-sm"
-            >
-              <Download className="w-3 h-3 mr-1.5" />
-              Download Icon
-            </Button>
+            <div className="flex flex-col space-y-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={downloadIcon}
+                className="bg-white hover:bg-blue-50 border-blue-200 hover:border-blue-300 text-blue-700 hover:text-blue-800 text-xs px-3 py-1.5 h-auto font-medium shadow-sm"
+              >
+                <Download className="w-3 h-3 mr-1.5" />
+                Save Icon
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                asChild
+                className="text-xs px-2 py-1 h-auto text-gray-600 hover:text-gray-800"
+              >
+                <a
+                  href={token.image.large}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center"
+                >
+                  <ExternalLink className="w-3 h-3 mr-1" />
+                  View Full Size
+                </a>
+              </Button>
+            </div>
           </div>
           <div className="text-center sm:text-left">
             <h3 className="text-2xl sm:text-2xl font-bold text-gray-900">{token.name}</h3>
