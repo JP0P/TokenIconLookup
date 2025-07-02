@@ -36,25 +36,71 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
 
   const downloadIcon = async () => {
     try {
-      const response = await fetch(token.image.large);
+      // Show loading state
+      toast({
+        title: "Downloading...",
+        description: "Preparing your icon download",
+      });
+
+      const response = await fetch(token.image.large, {
+        mode: 'cors',
+      });
+      
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+      
       const blob = await response.blob();
       const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `${token.symbol.toLowerCase()}-${token.name.toLowerCase().replace(/\s+/g, '-')}-icon.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      
+      // Clean filename for cross-platform compatibility
+      const cleanSymbol = token.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const cleanName = token.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+      const filename = `${cleanSymbol}-${cleanName}-icon.png`;
+      
+      // For mobile browsers that support it, try the newer download API
+      if ('showSaveFilePicker' in window) {
+        try {
+          const fileHandle = await (window as any).showSaveFilePicker({
+            suggestedName: filename,
+            types: [{
+              description: 'PNG image',
+              accept: { 'image/png': ['.png'] }
+            }]
+          });
+          const writable = await fileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        } catch (pickerError) {
+          // Fall back to traditional method if user cancels or browser doesn't support
+          throw pickerError;
+        }
+      } else {
+        // Traditional download method for better mobile support
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        
+        // Trigger download with a small delay for mobile compatibility
+        setTimeout(() => {
+          link.click();
+          document.body.removeChild(link);
+        }, 100);
+      }
+      
       window.URL.revokeObjectURL(url);
       
       toast({
         title: "Icon Downloaded",
-        description: "Token icon has been downloaded to your device",
+        description: "Token icon has been saved to your device",
       });
     } catch (error) {
+      console.error('Download error:', error);
       toast({
-        title: "Download Failed",
-        description: "Unable to download the icon",
+        title: "Download Failed", 
+        description: "Unable to download the icon. Please try again or save the image manually.",
         variant: "destructive",
       });
     }
@@ -75,41 +121,43 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
   return (
     <Card className="overflow-hidden">
       {/* Token Header */}
-      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-6 py-6 border-b border-gray-200">
-        <div className="flex items-center space-x-4">
-          <div className="relative group">
-            <img
-              src={token.image.large}
-              alt={`${token.name} icon`}
-              className="w-16 h-16 rounded-full shadow-lg border-2 border-white"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement;
-                target.src = token.image.small || token.image.thumb;
-              }}
-            />
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-              <Check className="w-3 h-3 text-white" />
+      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-4 sm:px-6 py-6 border-b border-gray-200">
+        <div className="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6">
+          <div className="flex flex-col items-center space-y-3">
+            <div className="relative">
+              <img
+                src={token.image.large}
+                alt={`${token.name} icon`}
+                className="w-20 h-20 sm:w-16 sm:h-16 rounded-full shadow-lg border-2 border-white"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  target.src = token.image.small || token.image.thumb;
+                }}
+              />
+              <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                <Check className="w-3 h-3 text-white" />
+              </div>
             </div>
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={downloadIcon}
-              className="absolute -top-1 -left-1 w-6 h-6 p-0 bg-white hover:bg-gray-50 border border-gray-200 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 shadow-sm"
-              title="Download icon"
+              className="bg-white hover:bg-blue-50 border-blue-200 hover:border-blue-300 text-blue-700 hover:text-blue-800 text-xs px-3 py-1.5 h-auto font-medium shadow-sm"
             >
-              <Download className="w-3 h-3 text-gray-600" />
+              <Download className="w-3 h-3 mr-1.5" />
+              Download Icon
             </Button>
           </div>
-          <div>
-            <h3 className="text-2xl font-bold text-gray-900">{token.name}</h3>
-            <p className="text-lg text-gray-600 font-medium">{token.symbol}</p>
+          <div className="text-center sm:text-left">
+            <h3 className="text-2xl sm:text-2xl font-bold text-gray-900">{token.name}</h3>
+            <p className="text-lg sm:text-lg text-gray-600 font-medium">{token.symbol}</p>
           </div>
         </div>
       </div>
 
       {/* Token Details */}
-      <CardContent className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <CardContent className="p-4 sm:p-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Contract Information */}
           <div className="space-y-4">
             <h4 className="text-lg font-semibold text-gray-900 flex items-center">
@@ -195,8 +243,8 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
 
         {/* Action Buttons */}
         <div className="mt-6 pt-6 border-t border-gray-200">
-          <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-3">
-            <Button asChild className="flex-1">
+          <div className="flex flex-col space-y-3">
+            <Button asChild className="w-full h-12">
               <a
                 href={`https://www.coingecko.com/en/coins/${token.id}`}
                 target="_blank"
@@ -210,7 +258,7 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
             <Button
               variant="outline"
               onClick={onSearchAnother}
-              className="flex-1 flex items-center justify-center space-x-2"
+              className="w-full h-12 flex items-center justify-center space-x-2"
             >
               <FileText className="h-4 w-4" />
               <span>Search Another Token</span>

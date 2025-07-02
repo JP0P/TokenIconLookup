@@ -70,7 +70,7 @@ export default function TokenSearch() {
     <div className="space-y-8">
       {/* Search Section */}
       <Card>
-        <CardContent className="p-6 sm:p-8">
+        <CardContent className="p-4 sm:p-6 lg:p-8">
           <div className="text-center mb-6">
             <CardTitle className="text-2xl font-semibold text-gray-900 mb-2">
               Multi-Chain Token Lookup
@@ -134,7 +134,7 @@ export default function TokenSearch() {
 
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full h-12 text-base"
                 disabled={lookupMutation.isPending}
               >
                 {lookupMutation.isPending ? (
