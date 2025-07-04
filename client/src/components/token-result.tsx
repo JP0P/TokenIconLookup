@@ -1,9 +1,15 @@
 import { useState } from "react";
-import { ExternalLink, FileText, TrendingUp, Copy, Check, Download } from "lucide-react";
+import { ExternalLink, FileText, TrendingUp, Copy, Check, Download, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import type { TokenInfo } from "@shared/schema";
 
 interface TokenResultProps {
@@ -34,19 +40,20 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
     }
   };
 
-  const downloadIcon = async () => {
+  const downloadIcon = async (size: 'large' | 'small' | 'thumb' = 'large') => {
     try {
       // Clean filename for cross-platform compatibility
       const cleanSymbol = token.symbol.toLowerCase().replace(/[^a-z0-9]/g, '');
       const cleanName = token.name.toLowerCase().replace(/[^a-z0-9]/g, '-');
-      const filename = `${cleanSymbol}-${cleanName}-icon.png`;
+      const filename = `${cleanSymbol}-${cleanName}-icon-${size}.png`;
+      const imageUrl = token.image[size];
       
       // For mobile devices, open image in new tab for manual save
       const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       
       if (isMobile) {
         // On mobile, open the image in a new tab so users can save manually
-        const newWindow = window.open(token.image.large, '_blank');
+        const newWindow = window.open(imageUrl, '_blank');
         if (newWindow) {
           toast({
             title: "Image Opened",
@@ -64,7 +71,7 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
 
       // Desktop download with fetch
       try {
-        const response = await fetch(token.image.large, {
+        const response = await fetch(imageUrl, {
           mode: 'no-cors',
         });
         
@@ -87,12 +94,12 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
         
         toast({
           title: "Icon Downloaded",
-          description: "Token icon has been saved to your device",
+          description: `${size.charAt(0).toUpperCase() + size.slice(1)} size icon has been saved`,
         });
       } catch (fetchError) {
         // Fallback: create download link directly to image URL
         const link = document.createElement('a');
-        link.href = token.image.large;
+        link.href = imageUrl;
         link.download = filename;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
@@ -109,7 +116,7 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
     } catch (error) {
       console.error('Download error:', error);
       // Ultimate fallback - just open the image
-      window.open(token.image.large, '_blank');
+      window.open(token.image[size], '_blank');
       toast({
         title: "Image Opened",
         description: "Right-click the image and select 'Save image as...'",
@@ -142,7 +149,12 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
                 className="w-20 h-20 sm:w-16 sm:h-16 rounded-full shadow-lg border-2 border-white"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
-                  target.src = token.image.small || token.image.thumb;
+                  // Fallback to small, then thumb if large fails
+                  if (target.src === token.image.large && token.image.small) {
+                    target.src = token.image.small;
+                  } else if (token.image.thumb) {
+                    target.src = token.image.thumb;
+                  }
                 }}
               />
               <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
@@ -153,12 +165,36 @@ export default function TokenResult({ token, contractAddress, onSearchAnother }:
               <Button
                 variant="outline"
                 size="sm"
-                onClick={downloadIcon}
+                onClick={() => downloadIcon('large')}
                 className="bg-white hover:bg-blue-50 border-blue-200 hover:border-blue-300 text-blue-700 hover:text-blue-800 text-xs px-3 py-1.5 h-auto font-medium shadow-sm"
               >
                 <Download className="w-3 h-3 mr-1.5" />
-                Save Icon
+                Save Icon (Large)
               </Button>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-xs px-2 py-1 h-auto text-gray-600 hover:text-gray-800"
+                  >
+                    Other Sizes
+                    <ChevronDown className="w-3 h-3 ml-1" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem onClick={() => downloadIcon('small')}>
+                    <Download className="w-3 h-3 mr-2" />
+                    Small (64x64)
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => downloadIcon('thumb')}>
+                    <Download className="w-3 h-3 mr-2" />
+                    Thumbnail (24x24)
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              
               <Button
                 variant="ghost"
                 size="sm"
