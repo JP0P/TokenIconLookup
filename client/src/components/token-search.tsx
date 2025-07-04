@@ -14,12 +14,21 @@ import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPO
 import TokenResult from "./token-result";
 
 const EXAMPLE_ADDRESSES = {
+  // Native Tokens (no contract address needed)
+  "ETH (Native)": { address: "", network: "ethereum" },
+  "BTC (Native)": { address: "", network: "bitcoin" },
+  "SOL (Native)": { address: "", network: "solana" },
+  "BNB (Native)": { address: "", network: "binance-smart-chain" },
+  "MATIC (Native)": { address: "", network: "polygon" },
+  "AVAX (Native)": { address: "", network: "avalanche" },
+  
+  // Contract Tokens
   "USDC (Ethereum)": { address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", network: "ethereum" },
   "WETH (Ethereum)": { address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", network: "ethereum" },
   "USDC (Polygon)": { address: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174", network: "polygon" },
   "WMATIC (Polygon)": { address: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", network: "polygon" },
   "USDC (BSC)": { address: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", network: "binance-smart-chain" },
-  "SOL (Solana)": { address: "So11111111111111111111111111111111111111112", network: "solana" },
+  "WBNB (BSC)": { address: "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c", network: "binance-smart-chain" },
 };
 
 export default function TokenSearch() {
@@ -41,7 +50,7 @@ export default function TokenSearch() {
     },
     onSuccess: (data: TokenInfo) => {
       setTokenData(data);
-      setSearchedAddress(form.getValues("address"));
+      setSearchedAddress(form.getValues("address") || "");
     },
     onError: (error) => {
       console.error("Token lookup failed:", error);
@@ -76,7 +85,8 @@ export default function TokenSearch() {
               Multi-Chain Token Lookup
             </CardTitle>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Select a blockchain network and enter a contract address to retrieve token information and icon from the CoinGecko API.
+              Select a blockchain network and enter a contract address to retrieve token information and icon from the CoinGecko API. 
+              Leave the contract address blank to get the native token for the selected network (e.g., ETH for Ethereum, BTC for Bitcoin).
             </p>
           </div>
 
@@ -117,9 +127,10 @@ export default function TokenSearch() {
                       <FormControl>
                         <div className="relative">
                           <Input
-                            placeholder="0x808507121b80c02388fad14726482e061b8da827"
+                            placeholder="0x808507... or leave blank for native token"
                             className="font-mono text-sm pr-10"
                             {...field}
+                            value={field.value || ""}
                           />
                           <div className="absolute inset-y-0 right-0 flex items-center pr-3">
                             <Link2 className="h-4 w-4 text-gray-400" />
@@ -195,30 +206,55 @@ export default function TokenSearch() {
         <CardContent className="p-6">
           <h4 className="text-lg font-semibold text-blue-900 mb-3 flex items-center">
             <Lightbulb className="mr-2 h-5 w-5 text-blue-600" />
-            Example Contract Addresses
+            Example Tokens
           </h4>
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              {Object.entries(EXAMPLE_ADDRESSES).map(([token, example]) => (
-                <Button
-                  key={token}
-                  variant="outline"
-                  className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
-                  onClick={() => fillExample(example)}
-                >
-                  <div className="text-left">
-                    <p className="font-medium text-blue-900">{token}</p>
-                    <code className="text-xs text-blue-700 font-mono">
-                      {example.address.slice(0, 10)}...{example.address.slice(-3)}
-                    </code>
-                  </div>
-                  <ArrowRight className="h-4 w-4 text-blue-600" />
-                </Button>
-              ))}
+          <div className="space-y-4">
+            <div>
+              <h5 className="text-sm font-medium text-blue-800 mb-2">Native Tokens (No Address Required)</h5>
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+                {Object.entries(EXAMPLE_ADDRESSES).filter(([, example]) => !example.address).map(([token, example]) => (
+                  <Button
+                    key={token}
+                    variant="outline"
+                    className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
+                    onClick={() => fillExample(example)}
+                  >
+                    <div className="text-left">
+                      <p className="font-medium text-blue-900">{token}</p>
+                      <code className="text-xs text-blue-700 font-mono">Native Token</code>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-blue-600" />
+                  </Button>
+                ))}
+              </div>
             </div>
+            
+            <div>
+              <h5 className="text-sm font-medium text-blue-800 mb-2">Contract Tokens</h5>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
+                {Object.entries(EXAMPLE_ADDRESSES).filter(([, example]) => example.address).map(([token, example]) => (
+                  <Button
+                    key={token}
+                    variant="outline"
+                    className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
+                    onClick={() => fillExample(example)}
+                  >
+                    <div className="text-left">
+                      <p className="font-medium text-blue-900">{token}</p>
+                      <code className="text-xs text-blue-700 font-mono">
+                        {example.address.slice(0, 10)}...{example.address.slice(-3)}
+                      </code>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-blue-600" />
+                  </Button>
+                ))}
+              </div>
+            </div>
+            
             <Alert>
               <AlertDescription className="text-blue-700">
-                Contract addresses vary by network. Ethereum-style addresses start with "0x" and are 42 characters long. Solana addresses are 32-44 characters in base58 format. Click on examples above to try them out.
+                Native tokens are the main currency of each blockchain (e.g., ETH, BTC, SOL). Contract tokens have specific addresses. 
+                The app supports 100+ networks including Ethereum, Bitcoin, Solana, Polygon, Arbitrum, and many more.
               </AlertDescription>
             </Alert>
           </div>

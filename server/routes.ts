@@ -7,14 +7,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Token lookup endpoint
   app.post("/api/token/lookup", async (req, res) => {
     try {
-      // Validate the contract address and network
+      // Validate the request data
       const { address, network } = contractAddressSchema.parse(req.body);
       
-      // Get the platform identifier for the selected network
-      const platformId = SUPPORTED_NETWORKS[network as keyof typeof SUPPORTED_NETWORKS].platform;
+      // Get the network configuration
+      const networkConfig = SUPPORTED_NETWORKS[network as keyof typeof SUPPORTED_NETWORKS];
       
-      // Make request to CoinGecko API with the appropriate platform
-      const coingeckoUrl = `https://api.coingecko.com/api/v3/coins/${platformId}/contract/${address.toLowerCase()}`;
+      let coingeckoUrl: string;
+      let isNativeToken = false;
+      
+      // Determine if this is a native token lookup (no address provided)
+      if (!address || address.trim() === "") {
+        // Use the native coin ID for this network
+        const nativeCoinId = networkConfig.native_coin_id;
+        coingeckoUrl = `https://api.coingecko.com/api/v3/coins/${nativeCoinId}`;
+        isNativeToken = true;
+      } else {
+        // Use the contract address lookup
+        const platformId = networkConfig.platform;
+        coingeckoUrl = `https://api.coingecko.com/api/v3/coins/${platformId}/contract/${address!.toLowerCase()}`;
+      }
       
       const response = await fetch(coingeckoUrl, {
         headers: {
@@ -25,8 +37,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!response.ok) {
         if (response.status === 404) {
+          const errorMessage = isNativeToken 
+            ? "Native token not found for this network." 
+            : "Token not found. Please verify the contract address is correct.";
           return res.status(404).json({ 
-            message: "Token not found. Please verify the contract address is correct." 
+            message: errorMessage 
           });
         }
         if (response.status === 429) {
@@ -47,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         image: tokenData.image,
         market_cap_rank: tokenData.market_cap_rank,
         categories: tokenData.categories || [],
-        contract_address: address,
+        contract_address: isNativeToken ? `Native ${networkConfig.name} Token` : address,
         last_updated: tokenData.last_updated,
         description: tokenData.description,
         links: tokenData.links,
@@ -57,7 +72,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const responseData = {
         ...validatedToken,
         network: network,
-        networkName: SUPPORTED_NETWORKS[network as keyof typeof SUPPORTED_NETWORKS].name,
+        networkName: networkConfig.name,
+        isNativeToken: isNativeToken,
       };
 
       res.json(responseData);

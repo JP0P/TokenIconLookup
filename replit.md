@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack token lookup application that allows users to search for cryptocurrency token information using contract addresses from multiple blockchain networks. The application supports Ethereum, Binance Smart Chain, Polygon, Avalanche, Fantom, Arbitrum, Optimism, and Solana networks. It provides detailed token metadata including name, symbol, market cap rank, categories, and links by integrating with the CoinGecko API.
+This is a comprehensive full-stack token lookup application that allows users to search for cryptocurrency token information using contract addresses or native tokens from 100+ blockchain networks. The application supports major Layer 1 networks (Ethereum, Bitcoin, Solana, etc.), Layer 2 solutions (Arbitrum, Optimism, Base, etc.), and specialized chains. It provides detailed token metadata including name, symbol, market cap rank, categories, and links by integrating with the CoinGecko API. Users can lookup both contract-based tokens and native network tokens without providing contract addresses.
 
 ## System Architecture
 
@@ -84,6 +84,10 @@ Changelog:
 - June 26, 2025. Added prominent icon download functionality with mobile-responsive design and cross-platform compatibility
 - July 4, 2025. Fixed USDC example contract address (corrected from 0xA0b86a33... to 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)
 - July 4, 2025. Enhanced UI design with improved download controls, gradient backgrounds, and better organized size selection dropdown
+- July 4, 2025. MAJOR EXPANSION: Extended support to 100+ blockchain networks including all major Layer 1, Layer 2, and specialized chains
+- July 4, 2025. Added native token lookup functionality - users can now get native network tokens (ETH, BTC, SOL, etc.) without providing contract addresses
+- July 4, 2025. Reorganized examples UI to separate native tokens from contract tokens for better user understanding
+- July 4, 2025. Updated schema validation to support optional contract addresses and comprehensive network validation
 ```
 
 ## User Preferences
