@@ -14,7 +14,7 @@ import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPO
 import TokenResult from "./token-result";
 
 const EXAMPLE_ADDRESSES = {
-  "USDC (Ethereum)": { address: "0xA0b86a33E664849a916db95684dbD1dDB4ED9A06", network: "ethereum" },
+  "USDC (Ethereum)": { address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", network: "ethereum" },
   "WETH (Ethereum)": { address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", network: "ethereum" },
   "USDC (Polygon)": { address: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174", network: "polygon" },
   "WMATIC (Polygon)": { address: "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", network: "polygon" },

@@ -82,6 +82,8 @@ Changelog:
 - June 26, 2025. Initial setup with Ethereum-only support
 - June 26, 2025. Extended to multi-chain support (8 networks: Ethereum, BSC, Polygon, Avalanche, Fantom, Arbitrum, Optimism, Solana)
 - June 26, 2025. Added prominent icon download functionality with mobile-responsive design and cross-platform compatibility
+- July 4, 2025. Fixed USDC example contract address (corrected from 0xA0b86a33... to 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48)
+- July 4, 2025. Enhanced UI design with improved download controls, gradient backgrounds, and better organized size selection dropdown
 ```
 
 ## User Preferences
