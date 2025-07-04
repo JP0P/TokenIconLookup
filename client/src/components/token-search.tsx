@@ -14,15 +14,6 @@ import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPO
 import TokenResult from "./token-result";
 
 const EXAMPLE_ADDRESSES = {
-  // Native Tokens (no contract address needed)
-  "ETH (Native)": { address: "", network: "ethereum" },
-  "BTC (Native)": { address: "", network: "bitcoin" },
-  "SOL (Native)": { address: "", network: "solana" },
-  "BNB (Native)": { address: "", network: "binance-smart-chain" },
-  "MATIC (Native)": { address: "", network: "polygon" },
-  "AVAX (Native)": { address: "", network: "avalanche" },
-  
-  // Contract Tokens
   "USDC (Ethereum)": { address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", network: "ethereum" },
   "WETH (Ethereum)": { address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", network: "ethereum" },
   "USDC (Polygon)": { address: "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174", network: "polygon" },
@@ -206,55 +197,31 @@ export default function TokenSearch() {
         <CardContent className="p-6">
           <h4 className="text-lg font-semibold text-blue-900 mb-3 flex items-center">
             <Lightbulb className="mr-2 h-5 w-5 text-blue-600" />
-            Example Tokens
+            Example Contract Addresses
           </h4>
-          <div className="space-y-4">
-            <div>
-              <h5 className="text-sm font-medium text-blue-800 mb-2">Native Tokens (No Address Required)</h5>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
-                {Object.entries(EXAMPLE_ADDRESSES).filter(([, example]) => !example.address).map(([token, example]) => (
-                  <Button
-                    key={token}
-                    variant="outline"
-                    className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
-                    onClick={() => fillExample(example)}
-                  >
-                    <div className="text-left">
-                      <p className="font-medium text-blue-900">{token}</p>
-                      <code className="text-xs text-blue-700 font-mono">Native Token</code>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-blue-600" />
-                  </Button>
-                ))}
-              </div>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {Object.entries(EXAMPLE_ADDRESSES).map(([token, example]) => (
+                <Button
+                  key={token}
+                  variant="outline"
+                  className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
+                  onClick={() => fillExample(example)}
+                >
+                  <div className="text-left">
+                    <p className="font-medium text-blue-900">{token}</p>
+                    <code className="text-xs text-blue-700 font-mono">
+                      {example.address.slice(0, 10)}...{example.address.slice(-3)}
+                    </code>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-blue-600" />
+                </Button>
+              ))}
             </div>
-            
-            <div>
-              <h5 className="text-sm font-medium text-blue-800 mb-2">Contract Tokens</h5>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-2">
-                {Object.entries(EXAMPLE_ADDRESSES).filter(([, example]) => example.address).map(([token, example]) => (
-                  <Button
-                    key={token}
-                    variant="outline"
-                    className="h-auto p-3 bg-white border-blue-200 hover:border-blue-400 justify-between"
-                    onClick={() => fillExample(example)}
-                  >
-                    <div className="text-left">
-                      <p className="font-medium text-blue-900">{token}</p>
-                      <code className="text-xs text-blue-700 font-mono">
-                        {example.address.slice(0, 10)}...{example.address.slice(-3)}
-                      </code>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-blue-600" />
-                  </Button>
-                ))}
-              </div>
-            </div>
-            
             <Alert>
               <AlertDescription className="text-blue-700">
-                Native tokens are the main currency of each blockchain (e.g., ETH, BTC, SOL). Contract tokens have specific addresses. 
-                The app supports 100+ networks including Ethereum, Bitcoin, Solana, Polygon, Arbitrum, and many more.
+                Contract addresses vary by network. The app supports 100+ networks including Ethereum, Bitcoin, Solana, Polygon, Arbitrum, and many more. 
+                Leave the contract address blank to get the native token for any network (e.g., ETH for Ethereum).
               </AlertDescription>
             </Alert>
           </div>
