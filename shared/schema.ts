@@ -188,12 +188,28 @@ export const contractAddressSchema = z.object({
           /^bc1[a-z0-9]{39,59}$/.test(addr)) { // Bech32
         return true;
       }
+      // CoinGecko token IDs (for search suggestions)
+      if (/^[a-z0-9-]+$/.test(addr)) {
+        return true;
+      }
       return false;
     }, "Invalid contract address format"),
   network: z.string().refine((val): val is NetworkKey => 
     val in SUPPORTED_NETWORKS, 
     "Unsupported network"
   ),
+  searchById: z.boolean().optional(),
 });
 
 export type ContractAddressInput = z.infer<typeof contractAddressSchema>;
+
+// Search suggestions schema
+export const searchSuggestionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  symbol: z.string(),
+  thumb: z.string(),
+  market_cap_rank: z.number().nullable(),
+});
+
+export type SearchSuggestion = z.infer<typeof searchSuggestionSchema>;

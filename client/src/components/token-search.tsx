@@ -10,7 +10,8 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
-import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPORTED_NETWORKS } from "@shared/schema";
+import { contractAddressSchema, type ContractAddressInput, type TokenInfo, SUPPORTED_NETWORKS, type SearchSuggestion } from "@shared/schema";
+import { CommandSearch } from "@/components/ui/command-search";
 import TokenResult from "./token-result";
 
 const EXAMPLE_ADDRESSES = {
@@ -66,6 +67,26 @@ export default function TokenSearch() {
     form.reset();
   };
 
+  const handleSearchSuggestion = (suggestion: SearchSuggestion) => {
+    // When a suggestion is selected, we want to look up the token by its ID
+    // We'll need to determine the appropriate network for the search
+    const currentNetwork = form.getValues("network");
+    
+    // For now, we'll use the current network or default to ethereum
+    // In a more sophisticated implementation, we could detect the network from the token
+    form.setValue("address", ""); // Clear address since we're searching by token name/ID
+    
+    // Create a lookup using the token's CoinGecko ID
+    // We'll modify our backend to handle token ID lookups
+    const searchData = {
+      address: suggestion.id, // Use the CoinGecko ID
+      network: currentNetwork,
+      searchById: true // Flag to indicate this is a search by ID
+    };
+    
+    lookupMutation.mutate(searchData as any);
+  };
+
   return (
     <div className="space-y-8">
       {/* Search Section */}
@@ -114,21 +135,20 @@ export default function TokenSearch() {
                   name="address"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contract Address</FormLabel>
+                      <FormLabel>Contract Address or Token Name</FormLabel>
                       <FormControl>
-                        <div className="relative">
-                          <Input
-                            placeholder="0x808507... or leave blank for native token"
-                            className="font-mono text-sm pr-10"
-                            {...field}
-                            value={field.value || ""}
-                          />
-                          <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                            <Link2 className="h-4 w-4 text-gray-400" />
-                          </div>
-                        </div>
+                        <CommandSearch
+                          value={field.value || ""}
+                          onValueChange={field.onChange}
+                          onSelect={handleSearchSuggestion}
+                          placeholder="Search tokens by name or paste contract address..."
+                          className="font-mono text-sm"
+                        />
                       </FormControl>
                       <FormMessage />
+                      <div className="text-xs text-gray-500 mt-1">
+                        Start typing to search for tokens by name, or paste a contract address directly. Leave blank for native tokens.
+                      </div>
                     </FormItem>
                   )}
                 />
